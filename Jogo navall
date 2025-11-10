@@ -1,0 +1,151 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>  // para abs()
+
+// Tamanho do tabuleiro: 10x10
+#define TAMANHO 10
+
+// Limpa o tabuleiro: coloca '.' em todas as posições
+void limparTabuleiro(char tabuleiro[TAMANHO][TAMANHO]) {
+    for (int linha = 0; linha < TAMANHO; linha++) {
+        for (int coluna = 0; coluna < TAMANHO; coluna++) {
+            tabuleiro[linha][coluna] = '.';  // '.' = água (vazio)
+        }
+    }
+}
+
+// Mostra o tabuleiro na tela, com números nas bordas (ajuda a visualizar)
+void mostrarTabuleiro(char tabuleiro[TAMANHO][TAMANHO]) {
+    // Cabeçalho: números das colunas
+    printf("   ");
+    for (int coluna = 0; coluna < TAMANHO; coluna++) {
+        printf(" %d", coluna);
+    }
+    printf("\n");
+
+    // Corpo: cada linha com seu número à esquerda
+    for (int linha = 0; linha < TAMANHO; linha++) {
+        printf("%2d ", linha);  // alinha o número da linha
+        for (int coluna = 0; coluna < TAMANHO; coluna++) {
+            printf(" %c", tabuleiro[linha][coluna]);
+        }
+        printf("\n");
+    }
+    printf("\n");  // linha em branco no final
+}
+
+// Habilidade: ✚ CRUZ ✚ → afeta toda a linha E toda a coluna da posição escolhida
+void usarHabilidadeCruz(char tabuleiro[TAMANHO][TAMANHO], int linha, int coluna) {
+    // Pinta toda a linha com 'X'
+    for (int c = 0; c < TAMANHO; c++) {
+        tabuleiro[linha][c] = 'X';
+    }
+    // Pinta toda a coluna com 'X'
+    for (int l = 0; l < TAMANHO; l++) {
+        tabuleiro[l][coluna] = 'X';
+    }
+}
+
+// Habilidade: 🔺 CONE 🔺 → parte da posição e desce, abrindo como um triângulo (para baixo)
+void usarHabilidadeCone(char tabuleiro[TAMANHO][TAMANHO], int linhaInicio, int colunaInicio) {
+    // "d" = quantas linhas abaixo vamos (0 = a própria linha, 1 = linha de baixo, etc.)
+    for (int d = 0; d < TAMANHO - linhaInicio; d++) {
+        int linhaAtual = linhaInicio + d;
+        // Em cada linha, o cone abrange de (coluna - d) até (coluna + d)
+        int inicio = colunaInicio - d;
+        int fim    = colunaInicio + d;
+
+        for (int coluna = inicio; coluna <= fim; coluna++) {
+            // Só pintamos se a coluna estiver dentro do tabuleiro (não sair pelas bordas!)
+            if (coluna >= 0 && coluna < TAMANHO) {
+                tabuleiro[linhaAtual][coluna] = 'X';
+            }
+        }
+    }
+}
+
+// Habilidade: 💎 OCTAEDRO 💎 → forma de losango (distância de Manhattan ≤ raio)
+void usarHabilidadeOctaedro(char tabuleiro[TAMANHO][TAMANHO], int linhaCentro, int colunaCentro, int raio) {
+    for (int linha = 0; linha < TAMANHO; linha++) {
+        for (int coluna = 0; coluna < TAMANHO; coluna++) {
+            // Distância de Manhattan: |linha - centro| + |coluna - centro|
+            int distancia = abs(linha - linhaCentro) + abs(coluna - colunaCentro);
+            if (distancia <= raio) {
+                tabuleiro[linha][coluna] = 'X';
+            }
+        }
+    }
+}
+
+// Função principal — é aqui que a mágica acontece!
+int main() {
+    // Nosso tabuleiro: uma matriz de 10x10 letras
+    char tabuleiro[TAMANHO][TAMANHO];
+    
+    int escolha;
+    int linha, coluna;
+    int raio;
+
+    printf("⚓ Bem-vindo ao Batalha Naval com Habilidades Especiais! ⚓\n");
+    printf("Aqui você pode testar 3 habilidades épicos em um tabuleiro 10x10:\n");
+    printf(" - ✚ CRUZ: destrói toda a linha e coluna!\n");
+    printf(" - 🔺 CONE: ataque em formato de triângulo (para baixo)!\n");
+    printf(" - 💎 OCTAEDRO: explosão em forma de losango (você escolhe o tamanho)!\n\n");
+
+    do {
+        printf("=== Escolha uma habilidade ===\n");
+        printf("1 → ✚ Cruz\n");
+        printf("2 → 🔺 Cone\n");
+        printf("3 → 💎 Octaedro\n");
+        printf("0 → 🚪 Sair\n");
+        printf("Sua escolha: ");
+        scanf("%d", &escolha);
+
+        // Se o usuário quiser sair, acabou!
+        if (escolha == 0) {
+            printf("\nObrigado por jogar! Até a próxima batalha! 🌊\n");
+            break;
+        }
+
+        // Pedimos a posição de onde a habilidade será lançada
+        printf("Digite a posição de origem (linha e coluna, de 0 a 9): ");
+        scanf("%d %d", &linha, &coluna);
+
+        // Verificação simples: a posição está dentro do tabuleiro?
+        if (linha < 0 || linha >= TAMANHO || coluna < 0 || coluna >= TAMANHO) {
+            printf("⚠️  Posição inválida! Use números entre 0 e 9.\n\n");
+            continue;  // volta pro menu
+        }
+
+        // Limpa o tabuleiro antes de cada teste
+        limparTabuleiro(tabuleiro);
+
+        // Executa a habilidade escolhida
+        if (escolha == 1) {
+            printf("\n✨ Usando a habilidade ✚ CRUZ na posição (%d, %d)...\n", linha, coluna);
+            usarHabilidadeCruz(tabuleiro, linha, coluna);
+        }
+        else if (escolha == 2) {
+            printf("\n✨ Usando a habilidade 🔺 CONE na posição (%d, %d)...\n", linha, coluna);
+            usarHabilidadeCone(tabuleiro, linha, coluna);
+        }
+        else if (escolha == 3) {
+            printf("Qual o raio da explosão? (ex: 1 = pequena, 2 = média, 3 = grande): ");
+            scanf("%d", &raio);
+            if (raio < 0) raio = 0;
+            printf("\n✨ Usando a habilidade 💎 OCTAEDRO (raio %d) na posição (%d, %d)...\n", raio, linha, coluna);
+            usarHabilidadeOctaedro(tabuleiro, linha, coluna, raio);
+        }
+        else {
+            printf("❌ Opção desconhecida. Tente de novo!\n\n");
+            continue;
+        }
+
+        // Mostra o resultado!
+        printf("Veja o efeito no tabuleiro:\n");
+        mostrarTabuleiro(tabuleiro);
+
+    } while (escolha != 0);
+
+      return 0;
+  }
